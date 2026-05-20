@@ -45,7 +45,7 @@ struct LoginView: View {
             .padding(.horizontal, 24)
             
             Button{
-                Task { await viewModel.SignIn() }
+                Task { await viewModel.signIn() }
             } label: {
                 HStack(spacing: 12){
                     if viewModel.isLoading{
