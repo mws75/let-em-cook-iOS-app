@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var status: String = "Tap to fetch"
     var body: some View {
         LoginView()
     }

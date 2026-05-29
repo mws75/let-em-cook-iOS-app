@@ -30,4 +30,8 @@ struct NutritionInfo: Codable, Hashable {
     var fatDisplay: String {"\(Int(fatG))g"}
     var carbDisplay: String {"\(Int(carbG))g"}
     var sugarDisplay: String {"\(Int(sugarG))g"}
+    
+    func percentageOf(dailyCaloricGoal: Double ) -> Double{
+        return 100 * (self.calories / dailyCaloricGoal)
+    }
 }

@@ -8,7 +8,7 @@
 import Foundation
 
 enum AppConstants {
-    static let baseURL = "http://letemcook.io"
+    static let baseURL = "https://letemcook.io"
     static let apiBaseURL = "\(baseURL)/api"
     
     static let freeTierRecipeLimit = 10

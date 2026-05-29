@@ -38,6 +38,17 @@ struct Recipe: Codable, Identifiable, Hashable {
         )
     }
     
+    var servingDisplay: String {
+        var servingsText = ""
+        if self.servings != 1 {
+            servingsText = "\(self.servings) servings"
+        } else {
+            servingsText = "1 serving"
+        }
+        return servingsText
+        
+    }
+    
     enum CodingKeys: String, CodingKey{
         case recipeId = "recipe_id"
         case userId = "user_id"
