@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct RecipeCategory: Codable, Identifiable, Hashable {
+struct RecipeCategory: Codable, Identifiable, Hashable, Sendable {
     let categoryId: Int
     let userId: Int
     let categoryName: String

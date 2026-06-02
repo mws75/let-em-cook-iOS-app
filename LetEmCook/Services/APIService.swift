@@ -81,11 +81,11 @@ actor APIService {
             do {
                 return try decoder.decode(T.self, from: data)
             } catch {
-                // DEBUG: print raw JSON and detailed error so we can see exactly what field is mismatched
+                // Print Raw Json
                 if let json = String(data: data, encoding: .utf8) {
-                    print("🔴 Decode failed. Raw JSON:\n\(json)")
+                    print("Decode Failed. Raw JSON:\n\(json)")
                 }
-                print("🔴 Decode error detail: \(error)")
+                print("Decode error detail: \(error)")
                 throw APIError.decodingError(error)
             }
         case 401:
@@ -93,7 +93,7 @@ actor APIService {
         case 429:
             throw APIError.rateLimited
         default:
-            let message = String(data: data, encoding: .utf8) ?? "Unknown error"
+            let message = (try? decoder.decode(ServerErrorBody.self, from: data))?.error ?? String(data: data, encoding: .utf8) ?? "Unknown Error"
             throw APIError.serverError(httpResponse.statusCode, message)
         }
     }
@@ -148,9 +148,37 @@ actor APIService {
         let response: ExploreRecipeResponse = try await get("/explore-recipes", queryParams: params)
         return (response.recipes, response.hasMore)
     }
+    
+    func getRecipeCategories(
+        search: String? = nil,
+        limit: Int = 18,
+        offset: Int = 0
+    ) async throws -> (categories: [RecipeCategory], hasMore: Bool){
+        var params: [String: String] = ["limit": "\(limit)", "offset": "\(offset)"]
+        if let search = search, !search.isEmpty { params["search"] = search}
+        let response: ExploreCategoryResponse = try await get("/categories",
+            queryParams: params)
+        return (response.recipeCategories, response.hasMore)
+    }
+    
+    func getRecipesPublicFallback() async throws -> [ExploreRecipe] {
+        let (recipes, _) = try await getExplorerRecipes(limit: 50)
+        return recipes
+    }
 }
+
+
 
 private struct ExploreRecipeResponse: Decodable, Sendable {
     let recipes: [ExploreRecipe]
     let hasMore: Bool
+}
+
+private struct ExploreCategoryResponse: Decodable, Sendable {
+    let recipeCategories: [RecipeCategory]
+    let hasMore: Bool
+}
+
+private struct ServerErrorBody: Decodable {
+    let error: String
 }
