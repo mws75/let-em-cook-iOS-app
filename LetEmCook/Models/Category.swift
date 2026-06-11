@@ -31,7 +31,7 @@ enum DefaultCategory: String, CaseIterable{
     case vegetarian, vegan
     
     var displayName: String {rawValue.capitalizedFirst}
-    
+    				
     var colorHex: String {
         switch self {
         case .breakfast: return "#F59E0B"

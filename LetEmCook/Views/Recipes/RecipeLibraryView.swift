@@ -12,12 +12,34 @@ struct RecipeLibraryView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("My Recipes")
-                .refreshable { await viewModel.loadRecipes()}
-                .task { await viewModel.loadRecipes()}
+                .navigationTitle("")
+                .toolbar{
+                    ToolbarItem(placement: .principal){
+                        VStack(spacing: 2){
+                            Text("My Recipes")
+                                .font(.headline)
+                            Text(lastUpdatedLabel)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .refreshable { await viewModel.loadRecipes() }
+                .task {
+                    if viewModel.recipes.isEmpty {
+                        await viewModel.loadRecipes()
+                    }
+                }
         }
     }
-
+    
+    private var lastUpdatedLabel: String {
+        guard let date = viewModel.lastUpdated else { return "Not yet loaded" }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .full  // "2 minutes ago" vs "2 min. ago"
+        return "Updated \(formatter.localizedString(for: date, relativeTo: Date()))"
+    }
+    
     @ViewBuilder
     private var content: some View {
         if viewModel.isLoading && viewModel.recipes.isEmpty {
@@ -36,14 +58,19 @@ struct RecipeLibraryView: View {
             ContentUnavailableView("No recipes yet", systemImage: "book")
         } else {
             List(viewModel.recipes) { recipe in
-                RecipeCardView (
-                    emoji: recipe.emoji,
-                    name: recipe.name,
-                    category: recipe.category,
-                    nutrition: recipe.nutrition
-                )
+                NavigationLink{
+                    RecipeDetailView(recipe: recipe)} label: {
+                        
+                        RecipeCardView (
+                            emoji: recipe.emoji,
+                            name: recipe.name,
+                            category: recipe.category,
+                            nutrition: recipe.nutrition,
+                            colorHex: DefaultCategory(rawValue: recipe.category.lowercased())?.colorHex ?? "#8E8E93"
+                        )
+                    }
+                    .listStyle(.plain)
             }
-            .listStyle(.plain)
         }
     }
 }
